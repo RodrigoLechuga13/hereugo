@@ -3,122 +3,579 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Website Launcher</title>
+  <meta name="color-scheme" content="light">
+  <title>Reading Room</title>
   <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.6 Georgia, "Times New Roman", serif;
+      color: #352f27;
+      background: #f3eddf;
+    }
+
     * { box-sizing: border-box; }
 
     body {
+      height: 100vh;
+      min-height: 420px;
       margin: 0;
-      min-height: 100vh;
-      display: grid;
-      place-items: center;
-      padding: 1rem;
-      background: #101827;
-      color: #eef2ff;
-      font: 16px/1.5 system-ui, sans-serif;
-    }
-
-    main {
-      width: min(620px, 100%);
-      padding: 2rem;
-      border: 1px solid #334155;
-      border-radius: 16px;
-      background: #1e293b;
-      box-shadow: 0 20px 60px #0005;
-    }
-
-    h1 { margin-top: 0; }
-
-    label {
-      display: block;
-      margin-bottom: 0.5rem;
-      font-weight: 600;
-    }
-
-    .address-bar {
       display: flex;
-      gap: 0.5rem;
+      flex-direction: column;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(255, 255, 255, .9), transparent 58%),
+        linear-gradient(135deg, #f8f4eb, #eee4d0);
     }
 
-    input {
-      min-width: 0;
-      flex: 1;
-      padding: 0.8rem;
-      border: 1px solid #475569;
-      border-radius: 8px;
-      background: #0f172a;
-      color: inherit;
-      font: inherit;
+    body::before {
+      position: fixed;
+      z-index: 0;
+      inset: -20%;
+      background:
+        radial-gradient(ellipse at 25% 35%, rgba(255, 197, 104, .28), transparent 34%),
+        radial-gradient(ellipse at 75% 65%, rgba(114, 173, 206, .22), transparent 38%),
+        radial-gradient(ellipse at 55% 5%, rgba(255, 255, 255, .72), transparent 30%);
+      content: "";
+      filter: blur(28px);
+      pointer-events: none;
+      animation: ambient-glow 12s ease-in-out infinite alternate;
     }
 
-    button {
-      padding: 0.8rem 1rem;
+    @keyframes ambient-glow {
+      from { transform: translate3d(-1.5%, -1%, 0) scale(1); opacity: .7; }
+      to { transform: translate3d(1.5%, 1%, 0) scale(1.06); opacity: 1; }
+    }
+
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .tab-strip {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 48px;
+      padding: 8px 12px 0;
+      overflow-x: auto;
+      background: rgba(248, 244, 235, .92);
+      border-bottom: 1px solid #dfd3bb;
+    }
+
+    .tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      max-width: 230px;
+      height: 38px;
+      padding: 0 12px;
+      border: 1px solid transparent;
+      border-radius: 11px 11px 0 0;
+      background: transparent;
+      color: #817765;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      color: #453b2f;
+      background: #f3eddf;
+      border-color: #dfd3bb;
+      border-bottom-color: #f3eddf;
+    }
+
+    .tab-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tab-close {
+      display: grid;
+      width: 20px;
+      height: 20px;
+      place-items: center;
       border: 0;
-      border-radius: 8px;
-      background: #818cf8;
-      color: #111827;
-      font: inherit;
-      font-weight: 700;
+      border-radius: 50%;
+      background: transparent;
+      color: #91a4bd;
       cursor: pointer;
     }
 
-    #status {
-      min-height: 1.5em;
-      color: #cbd5e1;
+    .tab-close:hover { background: #e8dfce; color: #493d2d; }
+
+    .icon-button {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #73664f;
+      cursor: pointer;
     }
 
-    @media (max-width: 480px) {
-      main { padding: 1.25rem; }
-      .address-bar { flex-direction: column; }
+    .icon-button:hover { background: #e8dfce; }
+    .icon { width: 20px; height: 20px; display: block; }
+
+    .views { position: relative; z-index: 1; flex: 1; min-height: 0; }
+    .view { position: absolute; inset: 0; display: none; }
+    .view.active { display: flex; flex-direction: column; }
+
+    #home-view {
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
     }
+
+    .brand-mark {
+      display: grid;
+      width: 58px;
+      height: 58px;
+      margin: 0 auto 15px;
+      place-items: center;
+      border: 1px solid #dfd0b1;
+      border-radius: 19px;
+      background: linear-gradient(145deg, #fffdf7, #e9dcc2);
+      color: #8c6841;
+      box-shadow: 0 10px 38px rgba(110, 82, 43, .12);
+    }
+
+    h1 {
+      margin: 0;
+      color: #403626;
+      font-size: clamp(30px, 5vw, 44px);
+      font-weight: 500;
+      letter-spacing: -.035em;
+    }
+    .eyebrow {
+      margin: 0 0 5px;
+      color: #98774c;
+      font: 700 11px/1.4 system-ui, sans-serif;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+    .subtitle { margin: 7px 0 26px; color: #817765; }
+    .search-note { margin: 10px 0 0; color: #8e826e; font: 12px/1.5 system-ui, sans-serif; }
+
+    .search-form, .address-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-form {
+      width: min(680px, 100%);
+      padding: 7px;
+      border: 1px solid #ded2bb;
+      border-radius: 16px;
+      background: rgba(255, 253, 248, .94);
+      box-shadow: 0 16px 45px rgba(92, 68, 34, .12);
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+      height: 42px;
+      padding: 0 13px;
+      border: 0;
+      outline: 0;
+      border-radius: 10px;
+      background: transparent;
+      color: #352f27;
+    }
+
+    input::placeholder { color: #a39781; }
+    input:focus-visible { box-shadow: 0 0 0 2px rgba(161, 122, 67, .35); }
+
+    .go-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 42px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #a9824f, #80603b);
+      color: #fffaf0;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    .go-button:hover { filter: brightness(1.08); }
+
+    .shortcut-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 25px;
+    }
+
+    .shortcut {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 165px;
+      padding: 12px 16px;
+      border: 1px solid #e3d8c3;
+      border-radius: 14px;
+      background: rgba(255, 253, 248, .82);
+      color: #453b2f;
+      text-align: left;
+      text-decoration: none;
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+
+    .shortcut:hover {
+      transform: translateY(-2px);
+      border-color: #c8ae83;
+      background: #fffdf8;
+    }
+
+    .shortcut-icon {
+      display: grid;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      place-items: center;
+      border-radius: 11px;
+    }
+
+    .shortcut-icon { background: #eee7d9; }
+    .brand-logo { width: 27px; height: 27px; object-fit: contain; }
+    .shortcut-title { display: block; font-weight: 700; }
+    .shortcut-url { display: block; color: #8e826e; font: 12px/1.5 system-ui, sans-serif; }
+
+    .browser-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 14px;
+      background: #f8f4eb;
+      border-bottom: 1px solid #dfd3bb;
+    }
+
+    .address-form {
+      flex: 1;
+      min-width: 0;
+      padding: 4px 5px 4px 12px;
+      border: 1px solid #ded2bb;
+      border-radius: 12px;
+      background: #fffdf8;
+    }
+
+    .address-form input { height: 36px; }
+    .address-form .go-button { min-height: 36px; padding: 0 12px; }
+    .outside-link { color: #80603b; font: 13px system-ui, sans-serif; white-space: nowrap; }
+
+    iframe {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      border: 0;
+      background: white;
+    }
+
+    @media (max-width: 560px) {
+      .tab-strip { padding-left: 6px; padding-right: 6px; }
+      .browser-toolbar { flex-wrap: wrap; padding: 7px; }
+      .address-form { flex-basis: 100%; }
+      .outside-link { margin: 0 0 2px 6px; }
+      .shortcut { min-width: 145px; }
+    }
+
+    :root {
+      color-scheme: dark;
+      color: #e8edff;
+      background: #080d1b;
+    }
+
+    body {
+      background:
+        radial-gradient(ellipse at 50% 38%, rgba(35, 54, 112, .48), transparent 58%),
+        linear-gradient(135deg, #0b1021, #11142a 55%, #090d1b);
+    }
+
+    body::before {
+      background:
+        radial-gradient(ellipse at 25% 35%, rgba(255, 35, 82, .34), transparent 34%),
+        radial-gradient(ellipse at 75% 65%, rgba(34, 111, 255, .36), transparent 38%),
+        radial-gradient(ellipse at 55% 5%, rgba(143, 79, 255, .18), transparent 30%);
+    }
+
+    .tab-strip, .browser-toolbar {
+      background: rgba(8, 13, 27, .94);
+      border-color: rgba(109, 145, 231, .22);
+    }
+    .tab { color: #9ba8c7; }
+    .tab.active {
+      color: #f0f3ff;
+      background: #151d35;
+      border-color: rgba(93, 130, 224, .32);
+      border-bottom-color: #151d35;
+    }
+    .tab-close { color: #aab4cf; }
+    .tab-close:hover, .icon-button:hover { background: rgba(103, 133, 214, .18); color: #fff; }
+    .icon-button { color: #c1cbea; }
+    .brand-mark {
+      border-color: rgba(255, 75, 111, .42);
+      background: linear-gradient(145deg, #192849, #17132b);
+      color: #77a8ff;
+      box-shadow: 0 10px 38px rgba(48, 96, 255, .22), 0 0 34px rgba(255, 47, 94, .12);
+    }
+    h1 { color: #f1f3ff; }
+    .eyebrow { color: #ff8296; }
+    .subtitle, .search-note { color: #a7b2cf; }
+    .search-form {
+      border-color: rgba(104, 139, 232, .36);
+      background: rgba(14, 21, 41, .94);
+      box-shadow: 0 16px 45px rgba(0, 0, 0, .28), 0 0 25px rgba(46, 97, 255, .13);
+    }
+    input { color: #f3f5ff; }
+    input::placeholder { color: #8d99b8; }
+    input:focus-visible { box-shadow: 0 0 0 2px rgba(73, 132, 255, .55); }
+    .go-button {
+      background: linear-gradient(115deg, #ff3e68, #426dff);
+      color: #fff;
+    }
+    .shortcut {
+      border-color: rgba(110, 142, 224, .25);
+      background: rgba(17, 25, 47, .84);
+      color: #eef1ff;
+    }
+    .shortcut:hover {
+      border-color: rgba(255, 75, 110, .58);
+      background: #1a2340;
+      box-shadow: 0 8px 26px rgba(31, 83, 227, .18);
+    }
+    .shortcut-icon { background: #202945; }
+    .shortcut-url { color: #a0adca; }
+    .address-form {
+      border-color: rgba(110, 142, 224, .3);
+      background: #0c1428;
+    }
+    .outside-link { color: #80a9ff; }
   </style>
 </head>
 <body>
-  <main>
-    <h1>Open a website</h1>
-    <p>Enter a web address to open it directly in a new tab.</p>
+  <svg aria-hidden="true" width="0" height="0" style="position:absolute">
+    <symbol id="i-compass" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="m15.8 8.2-2.4 5.2-5.2 2.4 2.4-5.2 5.2-2.4Z" fill="currentColor"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24">
+      <circle cx="10.8" cy="10.8" r="6.8" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="m16 16 4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24">
+      <path d="m7 7 10 10M17 7 7 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-book-open" viewBox="0 0 24 24">
+      <path d="M12 6.2C9.8 4.7 6.4 4.5 3.5 5.5v13c3-.9 6.4-.7 8.5 1 2.1-1.7 5.5-1.9 8.5-1v-13c-2.9-1-6.3-.8-8.5.7Zm0 0v13.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
 
-    <form id="url-form">
-      <label for="url">Website address</label>
-      <div class="address-bar">
-        <input
-          id="url"
-          type="url"
-          placeholder="https://example.com"
-          autocomplete="url"
-          required>
-        <button type="submit">Open website</button>
+  <header class="tab-strip" id="tab-strip">
+    <button class="tab active" id="home-tab" type="button">
+      <svg class="icon"><use href="#i-book-open"/></svg>
+      <span class="tab-label">Library</span>
+    </button>
+    <button class="icon-button" id="new-tab" type="button" aria-label="New tab" title="New tab">
+      <svg class="icon"><use href="#i-plus"/></svg>
+    </button>
+  </header>
+
+  <main class="views" id="views">
+    <section class="view active" id="home-view">
+      <div>
+        <div class="brand-mark"><svg class="icon" style="width:30px;height:30px"><use href="#i-book-open"/></svg></div>
+        <p class="eyebrow">Your reading nook</p>
+        <h1>Find your next read</h1>
+        <p class="subtitle">Look up a topic or settle into one of your favorite sites.</p>
+        <form class="search-form" id="home-form">
+          <input id="home-address" type="text" placeholder="Search or enter a website..." autocomplete="off">
+          <button class="go-button" type="submit">
+            <svg class="icon"><use href="#i-search"/></svg>
+            Go
+          </button>
+        </form>
+        <p class="search-note">Search results open as a regular page. Shortcuts open separately because many sites block embedding.</p>
+        <div class="shortcut-grid">
+          <a class="shortcut" href="https://www.youtube.com/" target="_blank" rel="noopener noreferrer">
+            <span class="shortcut-icon"><img class="brand-logo" src="https://www.google.com/s2/favicons?domain=youtube.com&amp;sz=128" alt="" loading="lazy"></span>
+            <span><span class="shortcut-title">YouTube</span><span class="shortcut-url">youtube.com</span></span>
+          </a>
+          <a class="shortcut" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">
+            <span class="shortcut-icon"><img class="brand-logo" src="https://www.google.com/s2/favicons?domain=tiktok.com&amp;sz=128" alt="" loading="lazy"></span>
+            <span><span class="shortcut-title">TikTok</span><span class="shortcut-url">tiktok.com</span></span>
+          </a>
+          <a class="shortcut" href="https://poki.com/" target="_blank" rel="noopener noreferrer">
+            <span class="shortcut-icon"><img class="brand-logo" src="https://www.google.com/s2/favicons?domain=poki.com&amp;sz=128" alt="" loading="lazy"></span>
+            <span><span class="shortcut-title">Poki</span><span class="shortcut-url">poki.com</span></span>
+          </a>
+          <a class="shortcut" href="https://www.roblox.com/" target="_blank" rel="noopener noreferrer">
+            <span class="shortcut-icon"><img class="brand-logo" src="https://www.google.com/s2/favicons?domain=roblox.com&amp;sz=128" alt="" loading="lazy"></span>
+            <span><span class="shortcut-title">Roblox</span><span class="shortcut-url">roblox.com</span></span>
+          </a>
+          <a class="shortcut" href="https://discord.com/" target="_blank" rel="noopener noreferrer">
+            <span class="shortcut-icon"><img class="brand-logo" src="https://www.google.com/s2/favicons?domain=discord.com&amp;sz=128" alt="" loading="lazy"></span>
+            <span><span class="shortcut-title">Discord</span><span class="shortcut-url">discord.com</span></span>
+          </a>
+          <a class="shortcut" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">
+            <span class="shortcut-icon"><img class="brand-logo" src="https://www.google.com/s2/favicons?domain=instagram.com&amp;sz=128" alt="" loading="lazy"></span>
+            <span><span class="shortcut-title">Instagram</span><span class="shortcut-url">instagram.com</span></span>
+          </a>
+          <a class="shortcut" href="https://x.com/" target="_blank" rel="noopener noreferrer">
+            <span class="shortcut-icon"><img class="brand-logo" src="https://www.google.com/s2/favicons?domain=x.com&amp;sz=128" alt="" loading="lazy"></span>
+            <span><span class="shortcut-title">X / Twitter</span><span class="shortcut-url">x.com</span></span>
+          </a>
+        </div>
       </div>
-    </form>
-
-    <p id="status" role="status" aria-live="polite">
-      The website opens directly; this page does not proxy it.
-    </p>
+    </section>
   </main>
 
   <script>
-    const form = document.querySelector("#url-form");
-    const input = document.querySelector("#url");
-    const status = document.querySelector("#status");
+    const homeTab = document.getElementById("home-tab");
+    const homeView = document.getElementById("home-view");
+    const views = document.getElementById("views");
+    const tabStrip = document.getElementById("tab-strip");
+    let activeTab = { button: homeTab, view: homeView };
 
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
+    function destinationFor(value) {
+      const query = value.trim();
+      if (!query) return null;
 
-      let destination;
       try {
-        destination = new URL(input.value);
-      } catch {
-        status.textContent = "Enter a valid website address.";
+        const hasScheme = /^[a-z][a-z\d+.-]*:\/\//i.test(query);
+        const looksLikeAddress = hasScheme || (query.includes(".") && !/\s/.test(query));
+        if (looksLikeAddress) {
+          const url = new URL(hasScheme ? query : "https://" + query);
+          if (url.protocol === "https:" || url.protocol === "http:") {
+            return { url: url.href, isSearch: false };
+          }
+        }
+      } catch {}
+
+      return {
+        url: "https://duckduckgo.com/?q=" + encodeURIComponent(query),
+        isSearch: true
+      };
+    }
+
+    function selectTab(tab) {
+      document.querySelectorAll(".tab").forEach(button => button.classList.remove("active"));
+      document.querySelectorAll(".view").forEach(view => view.classList.remove("active"));
+      tab.button.classList.add("active");
+      tab.view.classList.add("active");
+      activeTab = tab;
+    }
+
+    function makeTab(address, label) {
+      const destination = destinationFor(address);
+      if (!destination) return;
+      if (destination.isSearch) {
+        window.location.assign(destination.url);
         return;
       }
+      const url = destination.url;
 
-      if (destination.protocol !== "http:" && destination.protocol !== "https:") {
-        status.textContent = "Only http:// and https:// addresses are supported.";
-        return;
+      const button = document.createElement("button");
+      button.className = "tab";
+      button.type = "button";
+      const tabLabel = document.createElement("span");
+      tabLabel.className = "tab-label";
+      tabLabel.textContent = label || new URL(url).hostname;
+      const close = document.createElement("span");
+      close.className = "tab-close";
+      close.setAttribute("role", "button");
+      close.setAttribute("aria-label", "Close tab");
+      close.innerHTML = '<svg class="icon" style="width:15px;height:15px"><use href="#i-close"/></svg>';
+      button.append(tabLabel, close);
+
+      const view = document.createElement("section");
+      view.className = "view";
+      const toolbar = document.createElement("div");
+      toolbar.className = "browser-toolbar";
+      const form = document.createElement("form");
+      form.className = "address-form";
+      const input = document.createElement("input");
+      input.type = "text";
+      input.setAttribute("aria-label", "Website address");
+      const go = document.createElement("button");
+      go.className = "go-button";
+      go.type = "submit";
+      go.textContent = "Go";
+      form.append(input, go);
+
+      const outside = document.createElement("a");
+      outside.className = "outside-link";
+      outside.target = "_blank";
+      outside.rel = "noopener noreferrer";
+      outside.textContent = "Open outside ↗";
+
+      const frame = document.createElement("iframe");
+      frame.title = "Website";
+      frame.referrerPolicy = "no-referrer";
+
+      function navigate(value) {
+        const nextDestination = destinationFor(value);
+        if (!nextDestination) return;
+        if (nextDestination.isSearch) {
+          window.location.assign(nextDestination.url);
+          return;
+        }
+        const nextUrl = nextDestination.url;
+        input.value = nextUrl;
+        outside.href = nextUrl;
+        frame.src = nextUrl;
       }
 
-      window.open(destination.href, "_blank", "noopener,noreferrer");
-      status.textContent = "Opened the address in a new tab.";
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        navigate(input.value);
+      });
+
+      const tab = { button, view };
+      button.addEventListener("click", event => {
+        if (event.target.closest(".tab-close")) {
+          event.stopPropagation();
+          const wasActive = activeTab === tab;
+          button.remove();
+          view.remove();
+          if (wasActive) selectTab({ button: homeTab, view: homeView });
+          return;
+        }
+        selectTab(tab);
+      });
+
+      toolbar.append(form, outside);
+      view.append(toolbar, frame);
+      tabStrip.insertBefore(button, document.getElementById("new-tab"));
+      views.append(view);
+      navigate(url);
+      selectTab(tab);
+    }
+
+    homeTab.addEventListener("click", () => selectTab({ button: homeTab, view: homeView }));
+    document.getElementById("new-tab").addEventListener("click", () => makeTab("https://duckduckgo.com", "New tab"));
+
+    document.getElementById("home-form").addEventListener("submit", event => {
+      event.preventDefault();
+      makeTab(document.getElementById("home-address").value);
+    });
+
+    document.querySelectorAll(".shortcut").forEach(link => {
+      link.addEventListener("click", event => {
+        event.preventDefault();
+        makeTab(link.href);
+      });
     });
   </script>
 </body>
